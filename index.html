@@ -954,7 +954,7 @@
     }
 
     /* ========================
-       4. 拍立得回憶牆
+       4. 拍立得回憶牆（支援圖片與影片）
     ======================== */
     .polaroid-grid {
       display: grid;
@@ -992,6 +992,7 @@
       height: 24px;
       opacity: 0.78;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+      z-index: 2;
     }
 
     .tape-pink { background: linear-gradient(90deg, #f3c6cf, #f8d9df); }
@@ -1001,14 +1002,16 @@
     .tape-lav  { background: linear-gradient(90deg, #d7cae8, #e5dcf2); }
 
     .polaroid-img-wrap {
+      position: relative;
       width: 100%;
       aspect-ratio: 1 / 1;
       overflow: hidden;
-      background: #f2ece2;
+      background: #1b2a41;
       border-radius: 2px;
     }
 
-    .polaroid-img-wrap img {
+    .polaroid-img-wrap img,
+    .polaroid-img-wrap video {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -1016,8 +1019,52 @@
       transition: transform 0.5s ease;
     }
 
-    .polaroid-card:hover .polaroid-img-wrap img {
+    .polaroid-card:hover .polaroid-img-wrap img,
+    .polaroid-card:hover .polaroid-img-wrap video {
       transform: scale(1.05);
+    }
+
+    .video-play-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(27, 42, 65, 0.74);
+      border: 2px solid var(--gold-light);
+      color: var(--gold-light);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      padding-left: 4px;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+
+    .polaroid-card:hover .video-play-center {
+      transform: translate(-50%, -50%) scale(1.1);
+      background: rgba(142, 42, 54, 0.88);
+    }
+
+    .video-badge {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(27, 42, 65, 0.82);
+      color: var(--gold-light);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(231, 207, 160, 0.55);
+      backdrop-filter: blur(4px);
+      pointer-events: none;
     }
 
     .polaroid-caption {
@@ -1272,7 +1319,7 @@
     .music-pill.playing .music-bars span:nth-child(3) { animation: eqBar 0.85s ease-in-out 0.3s infinite alternate; }
 
     /* ========================
-       8. 大圖燈箱
+       8. 大圖燈箱（圖片＋影片）
     ======================== */
     .lightbox {
       position: fixed;
@@ -1309,6 +1356,15 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
       background: #fff;
       padding: 8px;
+    }
+
+    .lightbox-video {
+      max-width: 100%;
+      max-height: 74vh;
+      border-radius: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      background: #000;
+      outline: none;
     }
 
     .lightbox-info {
@@ -1461,7 +1517,7 @@
   <!-- 1. 登機證密碼鎖封面 -->
   <section id="lockScreen" aria-label="彤彤航空登機證密碼鎖">
     <div class="lock-intro">
-      <div class="eyebrow">TONG TONg AIRLINES · FLIGHT MA 0523</div>
+      <div class="eyebrow">TONG TONG AIRLINES · FLIGHT MA 0523</div>
       <h1>請出示登機密碼，開啟 2027 專屬回憶</h1>
       <div class="lock-music-tip">♪ 建議開啟聲音，登機後將自動播放專屬背景音樂</div>
     </div>
@@ -1725,12 +1781,13 @@
     </span>
   </button>
 
-  <!-- 大圖燈箱 -->
-  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="相片大圖檢視">
+  <!-- 大圖燈箱（支援圖片與影片） -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="回憶大圖檢視">
     <button type="button" class="lb-btn lb-close" id="lbClose" aria-label="關閉">✕</button>
     <button type="button" class="lb-btn lb-prev" id="lbPrev" aria-label="上一張">‹</button>
     <div class="lightbox-panel">
       <img src="" alt="" class="lightbox-img" id="lbImg" />
+      <video class="lightbox-video" id="lbVideo" controls playsinline style="display: none;"></video>
       <div class="lightbox-info">
         <h3 id="lbTitle"></h3>
         <p id="lbDesc"></p>
@@ -1776,16 +1833,17 @@
           title: '城市夜風 · 一起兜風',
           desc: '吹著晚風、穿過城市燈火，留下帥氣又難忘的專屬回憶。',
           tape: 'tape-lav'
-        }
-      ,{
+        },
+        {
           type: 'video',
           url: 'https://r2.uploads.tw/2026/12/2BEPeC0V9A.mov',
-          title: '童童給柔柔的第一顆',
+          title: '彤彤給柔柔的第一顆',
           desc: '點擊可以放大播放聲音喔～',
           tape: 'tape-pink',
-          autoplay: false // 短片填 true 會靜音輪播；較長影片改 false（點開才播）
+          autoplay: false
         }
-        ];
+      ];
+
       // DOM 元素
       const lockScreen = document.getElementById('lockScreen');
       const mainContent = document.getElementById('mainContent');
@@ -1809,6 +1867,7 @@
       const polaroidGrid = document.getElementById('polaroidGrid');
       const lightbox = document.getElementById('lightbox');
       const lbImg = document.getElementById('lbImg');
+      const lbVideo = document.getElementById('lbVideo');
       const lbTitle = document.getElementById('lbTitle');
       const lbDesc = document.getElementById('lbDesc');
       const lbCounter = document.getElementById('lbCounter');
@@ -1820,6 +1879,7 @@
       let isUnlocking = false;
       let currentPhotoIndex = 0;
       let fadeTimer = null;
+      let resumeBgmAfterVideo = false;
 
       /* ---------- 0. 背景音樂控制 ---------- */
       if (bgMusic.src !== MUSIC_URL) {
@@ -1889,19 +1949,14 @@
           errorMsg.textContent = '';
           passcodeInput.blur();
 
-          // 在按鈕點擊事件內同步觸發音樂，確保手機瀏覽器可自動播放
           playMusicWithFade();
-
-          // 蓋上紅色郵戳
           boardedStamp.classList.add('stamped');
 
-          // 撕開存根聯 + 釋放金色新年紙花
           setTimeout(() => {
             ticketStub.classList.add('torn');
             launchConfetti(140);
           }, 420);
 
-          // 顯示主頁面與右下角黑膠音樂鈕
           setTimeout(() => {
             lockScreen.classList.add('hidden-lock');
             mainContent.classList.add('visible');
@@ -1922,7 +1977,6 @@
         if (e.key === 'Enter') attemptUnlock();
       });
 
-      // 重看登機證
       reopenTicketBtn.addEventListener('click', () => {
         isUnlocking = false;
         passcodeInput.value = '';
@@ -1968,22 +2022,50 @@
         }
       });
 
-      /* ---------- 4. 渲染拍立得相片牆與燈箱 ---------- */
+      /* ---------- 4. 渲染拍立得相片牆與燈箱（支援圖片與影片） ---------- */
+      function isVideoItem(item) {
+        return item.type === 'video' || /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(item.url);
+      }
+
       PHOTOS.forEach((photo, idx) => {
         const card = document.createElement('figure');
         card.className = 'polaroid-card';
         card.setAttribute('tabindex', '0');
-        card.setAttribute('aria-label', `檢視相片：${photo.title}`);
+        card.setAttribute('aria-label', `檢視回憶：${photo.title}`);
+
+        let mediaHtml = '';
+        if (isVideoItem(photo)) {
+          const posterAttr = photo.poster ? ` poster="${photo.poster}"` : '';
+          const shouldAutoplay = photo.autoplay !== false;
+          const videoSrc = shouldAutoplay ? photo.url : `${photo.url}#t=0.1`;
+          const autoplayAttrs = shouldAutoplay ? 'autoplay muted loop' : 'muted';
+          const playOverlay = shouldAutoplay ? '' : '<span class="video-play-center" aria-hidden="true">▶</span>';
+          mediaHtml = `
+            <video src="${videoSrc}" ${autoplayAttrs} playsinline preload="metadata"${posterAttr}></video>
+            ${playOverlay}
+            <span class="video-badge">▶ VIDEO</span>
+          `;
+        } else {
+          mediaHtml = `<img src="${photo.url}" alt="${photo.title}" loading="lazy" />`;
+        }
+
         card.innerHTML = `
           <div class="washi-tape ${photo.tape}"></div>
-          <div class="polaroid-img-wrap">
-            <img src="${photo.url}" alt="${photo.title}" loading="lazy" />
-          </div>
+          <div class="polaroid-img-wrap">${mediaHtml}</div>
           <figcaption class="polaroid-caption">
             <div class="polaroid-title">${photo.title}</div>
             <div class="polaroid-sub">${photo.desc}</div>
           </figcaption>
         `;
+
+        const cardVideo = card.querySelector('video');
+        if (cardVideo) {
+          cardVideo.muted = true;
+          if (photo.autoplay !== false) {
+            cardVideo.play().catch(() => {});
+          }
+        }
+
         card.addEventListener('click', () => openLightbox(idx));
         card.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -1994,10 +2076,40 @@
         polaroidGrid.appendChild(card);
       });
 
+      function stopLightboxVideo() {
+        lbVideo.pause();
+        lbVideo.removeAttribute('src');
+        lbVideo.load();
+        lbVideo.style.display = 'none';
+      }
+
       function renderLightbox() {
         const item = PHOTOS[currentPhotoIndex];
-        lbImg.src = item.url;
-        lbImg.alt = item.title;
+        const videoMode = isVideoItem(item);
+
+        if (videoMode) {
+          lbImg.style.display = 'none';
+          lbVideo.style.display = 'block';
+          lbVideo.src = item.url;
+          lbVideo.play().catch(() => {});
+
+          if (!bgMusic.paused) {
+            resumeBgmAfterVideo = true;
+            clearInterval(fadeTimer);
+            bgMusic.pause();
+          }
+        } else {
+          stopLightboxVideo();
+          lbImg.style.display = 'block';
+          lbImg.src = item.url;
+          lbImg.alt = item.title;
+
+          if (resumeBgmAfterVideo) {
+            resumeBgmAfterVideo = false;
+            playMusicWithFade();
+          }
+        }
+
         lbTitle.textContent = item.title;
         lbDesc.textContent = item.desc;
         lbCounter.textContent = `${currentPhotoIndex + 1} / ${PHOTOS.length}`;
@@ -2011,8 +2123,14 @@
       }
 
       function closeLightbox() {
+        stopLightboxVideo();
         lightbox.classList.remove('active');
         document.body.style.overflow = '';
+
+        if (resumeBgmAfterVideo) {
+          resumeBgmAfterVideo = false;
+          playMusicWithFade();
+        }
       }
 
       function stepLightbox(delta) {
