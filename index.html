@@ -1803,6 +1803,19 @@
       const MEET_DATE = new Date('2026-05-23T00:00:00+08:00');
       const MUSIC_URL = 'https://r2.uploads.tw/2026/12/HBtIxdMDgf.mp3';
       const TICKET_BG_URL = 'https://r2.uploads.tw/2026/12/QMMSx9qQdy.webp';
+
+      const bgImg = new Image();
+let bgLoaded = false;
+
+// 不加 crossOrigin，避免部分圖床未開 CORS 導致整張載入失敗
+bgImg.onload = () => {
+  bgLoaded = true;
+};
+bgImg.onerror = () => {
+  bgLoaded = false;
+  console.warn('登機證底圖載入失敗：', TICKET_BG_URL);
+};
+bgImg.src = TICKET_BG_URL;
       const PHOTOS = [
         {
           url: 'https://r2.uploads.tw/2026/12/6vB5woztFi.webp',
