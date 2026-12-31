@@ -1805,14 +1805,16 @@
       const TICKET_BG_URL = 'https://r2.uploads.tw/2026/12/QMMSx9qQdy.webp';
 
       const bgImg = new Image();
-let bgLoaded = false;
+      let bgLoaded = false;
+      let stampProgress = 0;
+      let isStamped =false;
+      let planePrgress = 0;
 
-// 不加 crossOrigin，避免部分圖床未開 CORS 導致整張載入失敗
-bgImg.onload = () => {
-  bgLoaded = true;
-};
-bgImg.onerror = () => {
-  bgLoaded = false;
+      
+      // 不加 crossOrigin，避免部分圖床未開 CORS 導致整張載入失敗
+bgImg.crossOrigin = 'anonymous';
+bgImg.onload = () => {bgLoaded = true;};
+bgImg.onerror = () => {bgLoaded = false;
   console.warn('登機證底圖載入失敗：', TICKET_BG_URL);
 };
 bgImg.src = TICKET_BG_URL;
